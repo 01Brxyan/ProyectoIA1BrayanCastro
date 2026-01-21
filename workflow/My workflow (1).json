@@ -1,0 +1,1977 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        12832,
+        -320
+      ],
+      "id": "f5288638-eab3-44d6-ba8a-e9e48b7820a0",
+      "name": "Telegram Trigger",
+      "webhookId": "efeeae25-4ed5-438b-8f06-1c8a6a02877d",
+      "credentials": {
+        "telegramApi": {
+          "id": "6JWQFzUoN0pRsnsR",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1RP3V9Ix5uxsl_vHBq1SF47jpHsH7ckEQX-uTpGdiwkc",
+          "mode": "list",
+          "cachedResultName": "AgendaBot_DB.",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RP3V9Ix5uxsl_vHBq1SF47jpHsH7ckEQX-uTpGdiwkc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2126345964,
+          "mode": "list",
+          "cachedResultName": "Sessions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RP3V9Ix5uxsl_vHBq1SF47jpHsH7ckEQX-uTpGdiwkc/edit#gid=2126345964"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "=telegram_user",
+              "lookupValue": "={{ $json.message.chat.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        13072,
+        -320
+      ],
+      "id": "d323db37-cf3b-43f5-ae9a-624a1d9bf69b",
+      "name": "Get row(s) in sheet1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "t1Aq0fMrTJYbgnO7",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "520692bd-d2a9-48e5-804b-9f520b1f6262",
+              "name": "mensaje_bienvenida",
+              "value": "=Hola, soy AgendaBot 👋\n\nEstoy aquí para ayudarte a organizar tus citas, tareas y recordatorios de forma sencilla y sin complicaciones.\n\nPuedes escribirme en cualquier momento.\nPara avanzar, solo tienes que escribir el número de la opción que quieras usar.\n\nMenú principal:\n0. Ayuda\n1. Agenda (citas)\n2. Tareas\n3. Recordatorios\n4. Hábitos\n5. Listas\n6. Reportes\n7. Configuración\n8. Administrador\n\nTip rápido: escribe solo el número (por ejemplo: 1) y presiona enviar.",
+              "type": "string"
+            },
+            {
+              "id": "d55533fb-c819-4c5c-9bd7-cf5cae5cf211",
+              "name": "",
+              "value": "Menu_Principal",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        13648,
+        -352
+      ],
+      "id": "7c37f9bf-d736-49bd-801c-8d6b31240ac5",
+      "name": "Mensaje Bienvenida"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.mensaje_bienvenida }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        13808,
+        -352
+      ],
+      "id": "e853ef05-d817-4d74-b2b3-1252cb64a12a",
+      "name": "Send a text message",
+      "webhookId": "6d42880c-af85-4960-b30e-65ab6cb7e45e",
+      "credentials": {
+        "telegramApi": {
+          "id": "6JWQFzUoN0pRsnsR",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1RP3V9Ix5uxsl_vHBq1SF47jpHsH7ckEQX-uTpGdiwkc",
+          "mode": "list",
+          "cachedResultName": "AgendaBot_DB.",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RP3V9Ix5uxsl_vHBq1SF47jpHsH7ckEQX-uTpGdiwkc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2126345964,
+          "mode": "list",
+          "cachedResultName": "Sessions",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RP3V9Ix5uxsl_vHBq1SF47jpHsH7ckEQX-uTpGdiwkc/edit#gid=2126345964"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telegram_user": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+            "pantalla_actual": "={{ $json.proxima_pantalla }}",
+            "timestamp_ultima_interacción": "={{ $now }}",
+            "datos_parciales": "=",
+            "paso_actual": "esperando_opcion"
+          },
+          "matchingColumns": [
+            "telegram_user"
+          ],
+          "schema": [
+            {
+              "id": "telegram_user",
+              "displayName": "telegram_user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pantalla_actual",
+              "displayName": "pantalla_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paso_actual",
+              "displayName": "paso_actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "datos_parciales",
+              "displayName": "datos_parciales",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp_ultima_interacción",
+              "displayName": "timestamp_ultima_interacción",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        14912,
+        128
+      ],
+      "id": "8cdff536-be95-4684-a979-ddc48fbe8582",
+      "name": "Update row in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "t1Aq0fMrTJYbgnO7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Menu Principal\n",
+        "height": 192,
+        "width": 384,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        13584,
+        -384
+      ],
+      "id": "1d2baeef-aef9-465e-a231-1a5709421e39",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+                    "rightValue": "0",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "27455369-db0b-40a4-bca9-52f09f2a027d"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e4b609f3-ddd9-4717-8b00-b537aeee0ba1",
+                    "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+                    "rightValue": "1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7e3da446-a6b9-49b3-b358-7af48914961b",
+                    "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+                    "rightValue": "2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "67f82cd0-d9cc-4b90-bd17-a55e7afdc5e4",
+                    "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+                    "rightValue": "3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2c8f9503-5195-4f24-90b2-54ae00b129f4",
+                    "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+                    "rightValue": "4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "8ece7eab-3705-4029-b7a7-52582143fdf4",
+                    "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+                    "rightValue": "5",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a554b5ba-e7c5-4fd5-9be6-1cff3653fac0",
+                    "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+                    "rightValue": "6",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "095ac314-df37-4c2e-a1ca-1da13593da75",
+                    "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+                    "rightValue": "7",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7675221b-087b-48f2-bf68-bad65c93d550",
+                    "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+                    "rightValue": "8",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        13872,
+        -48
+      ],
+      "id": "e9015f64-9892-460c-a395-a573b67c6fed",
+      "name": "Switch Principal",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Centro de Ayuda - AgendaBot 👋\n¡No te preocupes! Usar este bot es súper sencillo. Sigue estos tips para manejar tu agenda como un pro:\n1️⃣ Usa los números: El bot siempre te dará opciones numeradas. Para avanzar, solo escribe el número (ejemplo: 1) y presiona enviar.\n2️⃣ Formatos: Cuando agendes una cita, el bot te pedirá la fecha (YYYY-MM-DD) y la hora (HH:MM).\n3️⃣ Salir/Volver: Siempre verás una opción para cancelar o volver al inicio (normalmente la opción 9).\n¿Qué te gustaría organizar hoy? Aquí tienes de nuevo el Menú Principal:\nAgenda (citas) 📅\nTareas 📝\nRecordatorios 🔔\nHábitos 🧘‍♂️\nListas 📋\nReportes 📊\nConfiguración ⚙️\nAdministrador 🔐\n💡 Sugerencia: Si quieres empezar rápido, te recomiendo escribir el 1 para agendar tu primera cita.\n¿Qué número eliges?",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        14464,
+        -192
+      ],
+      "id": "33beaef0-9449-459a-9b35-18aea908a2d2",
+      "name": "Send a text message2",
+      "webhookId": "14497ed4-5134-4849-a379-0ed23898753d",
+      "credentials": {
+        "telegramApi": {
+          "id": "6JWQFzUoN0pRsnsR",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "885d31b5-7d84-49d2-a02b-91ddae73679f",
+              "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+              "rightValue": "/start",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        13360,
+        -336
+      ],
+      "id": "c71b27ba-ed8f-4975-a2ca-f197a865e968",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "content": "Ayuda",
+        "height": 176,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        14448,
+        -240
+      ],
+      "id": "5ef2a7c5-7cd8-484e-932b-3dc05259959c",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8c96a907-9e90-45b6-a7fd-01687202ed39",
+              "name": "proxima_pantalla",
+              "value": "Agenda_SubMenu",
+              "type": "string"
+            },
+            {
+              "id": "3eb2375c-af0c-4df2-ab87-3a321082e898",
+              "name": "texto_mensaje",
+              "value": "=Perfecto, vamos con tu agenda. 🗓️\n\n¿Qué deseas hacer?\n\n1. Agendar una nueva cita\n2. Consultar tu agenda\n3. Reprogramar una cita\n4. Cancelar una cita\n5. Marcar cita como completada\n\n9. Volver al menú principal",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        14256,
+        -32
+      ],
+      "id": "0b9939e5-96e2-413f-a907-bb4c4ddbec12",
+      "name": "Edit Fields20"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Telegram Trigger\"].json.message.chat.id }}",
+        "text": "={{ $node[\"Edit Fields20\"].json.texto_mensaje }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        15120,
+        128
+      ],
+      "id": "d649cd2c-665e-48b6-9e14-7fdb6f1efe69",
+      "name": "Send a text message1",
+      "webhookId": "735b3358-33f5-4d5f-8efc-b25d567292b1",
+      "credentials": {
+        "telegramApi": {
+          "id": "6JWQFzUoN0pRsnsR",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $node[\"Get row(s) in sheet1\"].json.pantalla_actual }}",
+                    "rightValue": "Menu_Principal",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "bfb2ebe0-9664-4d0a-80a9-44f7fd27a560"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "997aff8f-19b1-4802-89f8-ab39ed1b3423",
+                    "leftValue": "={{ $node[\"Get row(s) in sheet1\"].json.pantalla_actual }}",
+                    "rightValue": "Agenda_Submenu",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "35c5daac-7a52-4bdd-a8b2-b19950c6be22",
+                    "leftValue": "={{ $node[\"Get row(s) in sheet1\"].json.pantalla_actual }}",
+                    "rightValue": "Cita_Nueva",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "8e77004b-5608-4b1e-92d6-fe196bcaa45b",
+                    "leftValue": "={{ $node[\"Get row(s) in sheet1\"].json.pantalla_actual }}",
+                    "rightValue": "Cita_Confirmacion",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        13456,
+        16
+      ],
+      "id": "648f5c03-41e1-4765-930f-3a2ed9d6578b",
+      "name": "Router Pantallas",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+                    "rightValue": "1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "4f8c5eb6-badc-4359-a2d2-0600d6dfc942"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        13632,
+        560
+      ],
+      "id": "ccfe7f48-7e20-4fc1-af54-fb302b1698b7",
+      "name": "Switch Agenda"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "985c1992-ad32-42c7-8a7b-fbbc3f096f5a",
+              "name": "proxima_pantalla",
+              "value": "Cita_Nueva",
+              "type": "string"
+            },
+            {
+              "id": "9d1f798b-0285-4f19-bc9b-10ecba2617d0",
+              "name": "paso_actual",
+              "value": "1",
+              "type": "string"
+            },
+            {
+              "id": "81536dfb-07ba-400c-b2c4-35c14d47a610",
+              "name": "texto_mensaje",
+              "value": "=Empecemos a crear tu cita. 📅\nPaso 1 de 6\n¿Cuál es la fecha de la cita?\nFormato: YYYY-MM-DD (Ejemplo: 2025-12-20)",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        13856,
+        560
+      ],
+      "id": "6a1af511-abd4-4a94-b485-2b15649adfef",
+      "name": "Paso 1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $node[\"Get row(s) in sheet1\"].json.paso_actual }}",
+                    "rightValue": "1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "e87f34d8-90c2-4906-b071-a6ff9f79c960"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1824dc23-8495-4730-a520-b271d70789c6",
+                    "leftValue": "={{ $node[\"Get row(s) in sheet1\"].json.paso_actual }}",
+                    "rightValue": "2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "63983523-d680-4d1b-98b3-3c5d6c0ef0ce",
+                    "leftValue": "={{ $node[\"Get row(s) in sheet1\"].json.paso_actual }}",
+                    "rightValue": "3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6af48e7f-ea49-4bb6-a003-da0ef592acda",
+                    "leftValue": "={{ $node[\"Get row(s) in sheet1\"].json.paso_actual }}",
+                    "rightValue": "4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a8a14ff0-afcf-4b53-bd8b-656b67f4072a",
+                    "leftValue": "={{ $node[\"Get row(s) in sheet1\"].json.paso_actual }}",
+                    "rightValue": "5",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        13616,
+        1088
+      ],
+      "id": "934cfd78-d4cf-441f-8b25-994a626436b4",
+      "name": "Switch Cita"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1e91bd01-0304-4adb-952b-957a16c29d69",
+              "name": "proxima_pantalla",
+              "value": "Cita_Nueva",
+              "type": "string"
+            },
+            {
+              "id": "20228576-90aa-47fb-b452-0f529ae72c98",
+              "name": "paso_actual",
+              "value": "2",
+              "type": "string"
+            },
+            {
+              "id": "d70637dc-2303-4662-9fc5-032d1b13f4eb",
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "1aaafdbe-9d16-4452-8eba-bb207ac3159f",
+              "name": "texto_mensaje",
+              "value": "=¡Perfecto! Fecha recibida. ✅\n\nPaso 2 de 6\n¿A qué hora será la cita?\nFormato 24 horas: HH:MM (Ejemplo: 14:30)\n\n9. Cancelar",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        13904,
+        816
+      ],
+      "id": "33a3c0bc-4239-45a7-b2ef-abfa3422a6fb",
+      "name": "Edit Fields21"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b074964b-2024-4523-a600-a9340bdde44c",
+              "name": "proxima_pantalla",
+              "value": "Cita_Nueva",
+              "type": "string"
+            },
+            {
+              "id": "246cb18d-7d0a-4ee3-8966-27ad412f5aed",
+              "name": "paso_actual",
+              "value": "3",
+              "type": "string"
+            },
+            {
+              "id": "758fad23-022b-47c9-b627-77208b318d2a",
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Get row(s) in sheet1\"].json.datos_parciales }} | {{ $node[\"Telegram Trigger\"].json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "75ef76e0-5d49-4315-b8c0-946c682a1e17",
+              "name": "=texto_mensaje",
+              "value": "=¡Excelente! Hora registrada. ✅\n\nPaso 3 de 6\n¿A nombre de quién es la cita? 👤\nEscribe el nombre completo.\n\n9. Cancelar",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        13888,
+        944
+      ],
+      "id": "55b472c6-6b9f-4034-9a3a-ed805bd0787f",
+      "name": "Edit Fields22"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8f3a92ec-9aa9-4990-aa89-b80c9478d419",
+              "name": "proxima_pantalla",
+              "value": "Cita_Nueva",
+              "type": "string"
+            },
+            {
+              "id": "d900d2a6-6a6a-40a5-8501-9ffb94fa3f64",
+              "name": "paso_actual",
+              "value": "4",
+              "type": "string"
+            },
+            {
+              "id": "888b77d7-7952-4372-bc3f-1a8e98fd3e75",
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Get row(s) in sheet1\"].json.datos_parciales }} | {{ $node[\"Telegram Trigger\"].json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "fdda4628-ff87-469b-8ee4-49769d12daf4",
+              "name": "texto_mensaje",
+              "value": "=¡Perfecto! Paso 4 de 6 ✍️\n\nCuéntame brevemente el motivo de la cita.\nEjemplo: Asesoría técnica o revisión médica.\n\n9. Cancelar",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        13856,
+        1136
+      ],
+      "id": "fd91fd17-0e63-438f-9b82-bb0aa47e6645",
+      "name": "Edit Fields23"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5b8cd281-fd4d-45f8-90bb-3cf7cfbf49cb",
+              "name": "proxima_pantalla",
+              "value": "Cita_Nueva",
+              "type": "string"
+            },
+            {
+              "id": "759aa5d6-623f-4081-ab62-a7022eecac69",
+              "name": "paso_actual",
+              "value": "5",
+              "type": "string"
+            },
+            {
+              "id": "c5e70101-b146-45d8-9fd1-dc5177a09e10",
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Get row(s) in sheet1\"].json.datos_parciales }} | {{ $node[\"Telegram Trigger\"].json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "067c4fe7-d334-4db7-9264-7ae73d032929",
+              "name": "texto_mensaje",
+              "value": "=Casi terminamos. Paso 5 de 6 🌐\n\n¿Cómo será la atención? Elige un número:\n\n1. Presencial\n2. Virtual\n3. Llamada\n\n9. Cancelar",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        13808,
+        1248
+      ],
+      "id": "dd3640e0-9bc8-43a7-af89-8c903a84448e",
+      "name": "Edit Fields24"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5b17b051-86f7-4d8a-9513-2f856d295af1",
+              "name": "proxima_pantalla",
+              "value": "Cita_Confirmacion",
+              "type": "string"
+            },
+            {
+              "id": "e9cb8081-0500-4ac3-a0ea-073d24b5fb86",
+              "name": "paso_actual",
+              "value": "1",
+              "type": "string"
+            },
+            {
+              "id": "48f87833-0acf-4adf-90ac-cde4f97f01f7",
+              "name": "datos_parciales",
+              "value": "=datos_parciales (fx): {{ $node[\"Get row(s) in sheet1\"].json.datos_parciales }} | {{ $node[\"Telegram Trigger\"].json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "203b1d93-3a5c-4ddf-8b85-5d29e087b68b",
+              "name": "texto_mensaje",
+              "value": "=🏁 Revisa la información de tu cita:\n\nToda la información ha sido capturada correctamente.\n\n¿Qué deseas hacer ahora?\n1. Confirmar y guardar ✅\n2. Editar información (Volver a empezar) 📝\n3. Cancelar ❌",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        13808,
+        1408
+      ],
+      "id": "ffdc8bf5-b088-4837-87d3-59d5809cd8d5",
+      "name": "Edit Fields25"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e5ea96a-329c-4399-8587-9293c57c73e0",
+              "name": "",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "b6ea3cb6-47c7-4eb6-80bb-d64cbdc4affc",
+              "name": "",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "1cd0ea13-ed62-4b90-9fd2-875d12d79c0c",
+              "name": "",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "1265a58f-dd63-40b8-b721-5db3e9c5e4d7",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        14080,
+        1120
+      ],
+      "id": "c1760583-359a-49b8-b1b6-3291eaeb7b55",
+      "name": "Edit Fields26"
+    },
+    {
+      "parameters": {
+        "content": "AGenda",
+        "height": 1168,
+        "width": 704
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        13584,
+        800
+      ],
+      "id": "750fddc6-1622-43ca-9957-399f2dbfa847",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+                    "rightValue": "1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "594ae5ba-53a3-49a0-ac7f-acae5787cc4e"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6ae09e1c-5580-4806-bebf-e52c0edddd4a",
+                    "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+                    "rightValue": "2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ccca29a1-4f2a-4ab2-b51f-0a41d27a38f3",
+                    "leftValue": "={{ $node[\"Telegram Trigger\"].json.message.text }}",
+                    "rightValue": "3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        13600,
+        1680
+      ],
+      "id": "5425e05f-a099-4681-9b51-acc08ccf7cc1",
+      "name": "Switch4"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1RP3V9Ix5uxsl_vHBq1SF47jpHsH7ckEQX-uTpGdiwkc",
+          "mode": "list",
+          "cachedResultName": "AgendaBot_DB.",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RP3V9Ix5uxsl_vHBq1SF47jpHsH7ckEQX-uTpGdiwkc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Citas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1RP3V9Ix5uxsl_vHBq1SF47jpHsH7ckEQX-uTpGdiwkc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $node[\"Get row(s) in sheet1\"]... }}",
+            "hora": "={{ $node[\"Get row(s) in sheet1\"]... }}",
+            "nombre": "={{ $node[\"Get row(s) in sheet1\"]... }}",
+            "motivo": "={{ $node[\"Get row(s) in sheet1\"]... }}",
+            "canal": "={{ $node[\"Get row(s) in sheet1\"]... }}",
+            "estado": "=Agendada",
+            "creado_por": "={{ $node[\"Telegram Trigger\"].json.message.from.first_name }}",
+            "timestamp_creacion": "={{ $now }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id_citas",
+              "displayName": "id_citas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hora",
+              "displayName": "hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "creado_por",
+              "displayName": "creado_por",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp_creacion",
+              "displayName": "timestamp_creacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        13792,
+        1552
+      ],
+      "id": "a7fda2f0-55e9-47db-a71f-933e393a480f",
+      "name": "Append row in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "t1Aq0fMrTJYbgnO7",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a22f3731-8ed1-4a69-a954-519fc76d4fbf",
+              "name": "proxima_pantalla",
+              "value": "Menu_Principal",
+              "type": "string"
+            },
+            {
+              "id": "1fe5e71c-d29f-48b3-8f6e-4de2c1977b88",
+              "name": "paso_actual",
+              "value": "0",
+              "type": "string"
+            },
+            {
+              "id": "0199d374-8fb0-4039-b46e-ceab8a9bf18e",
+              "name": "datos_parciales",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "94b22b89-029d-4834-927c-53bfdbc9a0d6",
+              "name": "texto_mensaje",
+              "value": "✅ Tu cita se guardó en la base de datos. Volviendo al menú principal...",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        14000,
+        1552
+      ],
+      "id": "444c20b6-e3c4-40e6-b8aa-1bb68d1f2933",
+      "name": "Edit Fields27"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=👋 ¡Hola!\nGracias por comunicarte con nosotros.\n\n⚙️ Esta opción se encuentra actualmente en producción y estará disponible muy pronto.\n\n¡Gracias por tu paciencia!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        14336,
+        144
+      ],
+      "id": "2ac3147a-0f52-4425-9d1c-1c93846a0e72",
+      "name": "Send a text message3",
+      "webhookId": "0a0d9604-f8e0-48ec-9485-2bda981f5032",
+      "credentials": {
+        "telegramApi": {
+          "id": "6JWQFzUoN0pRsnsR",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=👋 ¡Hola!\nGracias por comunicarte con nosotros.\n\n⚙️ Esta opción se encuentra actualmente en producción y estará disponible muy pronto.\n\n¡Gracias por tu paciencia!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        14208,
+        80
+      ],
+      "id": "396f0cd0-c1fa-4e57-9008-a9cdee75e9fc",
+      "name": "Send a text message4",
+      "webhookId": "d468b6ab-a589-4e78-aeeb-248ca56171a6",
+      "credentials": {
+        "telegramApi": {
+          "id": "6JWQFzUoN0pRsnsR",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=👋 ¡Hola!\nGracias por comunicarte con nosotros.\n\n⚙️ Esta opción se encuentra actualmente en producción y estará disponible muy pronto.\n\n¡Gracias por tu paciencia!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        14416,
+        48
+      ],
+      "id": "8338c9ef-8643-484a-89ef-5a0936531aa2",
+      "name": "Send a text message5",
+      "webhookId": "ee3f3192-ebc3-45b4-bf8f-952cf3676fa3",
+      "credentials": {
+        "telegramApi": {
+          "id": "6JWQFzUoN0pRsnsR",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=👋 ¡Hola!\nGracias por comunicarte con nosotros.\n\n⚙️ Esta opción se encuentra actualmente en producción y estará disponible muy pronto.\n\n¡Gracias por tu paciencia!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        14080,
+        64
+      ],
+      "id": "bc247f04-4908-4637-b909-35714b953aa5",
+      "name": "Send a text message6",
+      "webhookId": "f67bd503-ea49-45eb-9945-cf3e5e4b489e",
+      "credentials": {
+        "telegramApi": {
+          "id": "6JWQFzUoN0pRsnsR",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=👋 ¡Hola!\nGracias por comunicarte con nosotros.\n\n⚙️ Esta opción se encuentra actualmente en producción y estará disponible muy pronto.\n\n¡Gracias por tu paciencia!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        14128,
+        272
+      ],
+      "id": "1240bb69-2edf-4a8c-9dd0-e1722fab111b",
+      "name": "Send a text message7",
+      "webhookId": "a3b52b61-3820-4b8e-a784-c149adb5abae",
+      "credentials": {
+        "telegramApi": {
+          "id": "6JWQFzUoN0pRsnsR",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=👋 ¡Hola!\nGracias por comunicarte con nosotros.\n\n⚙️ Esta opción se encuentra actualmente en producción y estará disponible muy pronto.\n\n¡Gracias por tu paciencia!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        13904,
+        400
+      ],
+      "id": "3d003736-ecc4-412a-a554-9653458ee115",
+      "name": "Send a text message8",
+      "webhookId": "914968b1-afea-422f-a271-beab51f81265",
+      "credentials": {
+        "telegramApi": {
+          "id": "6JWQFzUoN0pRsnsR",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=👋 ¡Hola!\nGracias por comunicarte con nosotros.\n\n⚙️ Esta opción se encuentra actualmente en producción y estará disponible muy pronto.\n\n¡Gracias por tu paciencia!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        14016,
+        320
+      ],
+      "id": "391fd153-5146-4126-ba1e-80c55187c50c",
+      "name": "Send a text message9",
+      "webhookId": "7f18a036-2f1f-4fb0-812f-467e96d326dd",
+      "credentials": {
+        "telegramApi": {
+          "id": "6JWQFzUoN0pRsnsR",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensaje Bienvenida": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Principal": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields20",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message7",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Mensaje Bienvenida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Router Pantallas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields20": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router Pantallas": {
+      "main": [
+        [
+          {
+            "node": "Switch Principal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch Agenda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch Cita",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Agenda": {
+      "main": [
+        [
+          {
+            "node": "Paso 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paso 1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Cita": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields21",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields22",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields23",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields24",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields25",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields21": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields22": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields23": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields24": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields25": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch4": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields27",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields27": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message4": {
+      "main": [
+        []
+      ]
+    },
+    "Send a text message3": {
+      "main": [
+        []
+      ]
+    },
+    "Send a text message5": {
+      "main": [
+        []
+      ]
+    },
+    "Send a text message6": {
+      "main": [
+        []
+      ]
+    },
+    "Send a text message7": {
+      "main": [
+        []
+      ]
+    },
+    "Send a text message8": {
+      "main": [
+        []
+      ]
+    },
+    "Send a text message9": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "818a0ac8-f15e-4285-abf9-8da67efeb278",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5c19f5c146ad4101816565f33f474ef80964a08071d5023fcfdaeeefb00f05a7"
+  },
+  "id": "Zl_pRr1FZ-fS-5g4q0lL1",
+  "tags": []
+}

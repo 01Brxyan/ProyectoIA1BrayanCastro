@@ -1,43 +1,28 @@
-# AgendaBot Services - Sistema Automatizado de Gestión
-
-Este repositorio contiene la implementación final de AgendaBot, un asistente conversacional desarrollado en **n8n** que utiliza una arquitectura de micro-flujos para gestionar la navegación del usuario a través de menús numéricos.
-![alt text](image-2.png)
-
-## 🛠️ Arquitectura del Flujo (Basado en n8n)
-El flujo está diseñado de forma lineal para garantizar la persistencia de datos:
-1.  **Entrada Centralizada:** `Telegram Trigger` recibe cada mensaje.
-![alt text](image.png)
-![alt text](image-1.png)
-2.  **Consulta de Estado:** `Get row(s) in sheet1` recupera la posición actual del usuario en la base de datos.
-3.  **Controlador Maestro (`Switch5`):** Separa el inicio de sesión (`/start`) del procesamiento de opciones.
-4.  **Validación Temporal:** Nodo `Tiempo de espera` que verifica si la sesión sigue activa.
-5.  **Router de Opciones (`Switch4`):** Distribuye al usuario entre los módulos de Ayuda (0), Agenda (1), Tareas (2), Recordatorios (3) y Hábitos (4).
-6.  **Persistencia Final:** Cada rama actualiza de forma independiente el estado en Google Sheets para mantener la memoria del bot.
-
-## 🚀 Stack Tecnológico
-*   **n8n [DEV]:** Lógica de nodos y control de flujo.
-*   **Telegram API:** Interfaz de usuario.
-*   **Google Sheets:** Almacenamiento de sesiones, citas y logs.
-# Manual de Funcionamiento - AgendaBot
-
-## 1. Lógica de Navegación (Flujo Actual)
-Según el diseño implementado en el workflow, el bot opera bajo las siguientes reglas de navegación:
-![alt text](image-3.png)
-
-### Inicio y Bienvenida
-Al recibir un mensaje, el bot identifica al usuario. Si el comando es `/start`, se activa el nodo `Mensaje Bienvenida`, enviando el menú principal y marcando el estado en la base de datos como `MENU_PRINCIPAL`.
-
-### Procesamiento de Opciones (Mapeo Numérico)
-Una vez el usuario está en el menú, el flujo pasa por un control de tiempo (`Tiempo de espera`) y llega al `Switch4`, donde se han definido las siguientes rutas:
-*   **Opción 0 (Ayuda):** Despliega el texto de soporte y retorna al usuario al flujo principal.
-*   **Opción 1 (Agenda):** Activa el módulo de citas (Art. 9 del proyecto).
-*   **Opción 2 (Tareas):** Inicia la gestión de pendientes.
-*   **Opción 3 (Recordatorios):** Permite configurar alertas.
-*   **Opción 4 (Hábitos):** Acceso al registro de rutinas.
-
-## 2. Gestión de Estados (Sessions)
-El bot nunca "olvida" dónde está el usuario gracias a la integración continua con Google Sheets. Cada acción (Send Message) va acompañada de un nudo de actualización (`Update row in sheet`) que escribe la `pantalla_actual` y el `timestamp_ultima_interaccion`.
-
-## 3. Validaciones Implementadas
-*   **Regex de entrada:** El Switch principal filtra entradas numéricas para evitar errores de comandos inválidos.
-*   **Control de Expiración:** Si el usuario no responde en el tiempo configurado en el nudo `Tiempo de espera`, el bot reinicia automáticamente al Menú de Bienvenida para garantizar la seguridad de los datos.
+AgendaBot Services 🤖📅
+AgendaBot Services es una solución integral de automatización conversacional diseñada para gestionar citas, tareas, recordatorios y hábitos de forma eficiente a través de Telegram. Este sistema utiliza una arquitectura de Máquina de Estados implementada en n8n Community Edition, eliminando la dependencia de plataformas de pago o servicios que requieran tarjetas de crédito.
+🛠️ Stack Tecnológico
+Interfaz: Telegram (Bot API).
+Cerebro de Automatización: n8n Community Edition (Self-hosted).
+Base de Datos: Google Sheets.
+Lógica de Navegación: Sistema de ruteo por estados y menús numéricos.
+🌟 Características Principales
+Navegación Intuitiva: Interacción 100% basada en números (0-9) para evitar confusiones de intención.
+Flujos Guiados (Wizards): Sistema paso a paso para la creación de citas y tareas con validación de datos parciales.
+Memoria de Sesión: El bot recuerda en qué pantalla y paso se encuentra cada usuario gracias a la integración con Google Sheets.
+Gestión de Tiempos: Control de expiración de sesión (timeout de 10 minutos).
+Panel Administrativo: Acceso a logs del sistema y métricas de uso.
+📊 Arquitectura de Datos (Google Sheets)
+El documento AgendaBot_DB contiene las siguientes estructuras clave:
+Hoja	Columnas Principales	Descripción
+SESSIONS	telegram_user, pantalla_actual, paso_actual, datos_parciales	Controla la persistencia y memoria del bot.
+CITAS	id_cita, fecha, hora, nombre, motivo, canal, estado	Almacenamiento de agenda personal.
+TAREAS	id_tarea, titulo, prioridad, estado, creado_por	Gestión de pendientes y checklists.
+LOGS	timestamp, telegram_user, pantalla, opcion_elegida, resultado	Registro histórico para auditoría y evaluación.
+🚀 Instalación y Configuración
+1. Requisitos previos
+Tener instalado Node.js.
+N8n instalado localmente (npm install n8n -g).
+Una cuenta de Telegram y un Bot API Token (obtenido con @BotFather).
+Una cuenta de Google con acceso a Google Sheets API.
+2. Variables de Entorno (IMPORTANTE)
+Para evitar el error de localhost y permitir la comunicación con Telegram, el flujo debe iniciarse con una URL pública (ngrok):
